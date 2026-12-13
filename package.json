@@ -1,0 +1,13 @@
+{
+  "name": "mini",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mini: isolated Linux computers for AI agents",
+  "workspaces": ["proto", "cli", "mcp", "app"],
+  "scripts": {
+    "gen": "npm run gen -w proto",
+    "mock": "npm run mock -w proto",
+    "build": "npm run build -w proto && npm run build -w cli && npm run build -w mcp && npm run build -w app",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

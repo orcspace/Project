@@ -1,0 +1,2797 @@
+{
+  "protocol": 1,
+  "framing": "u32be length + utf8 json, max 16 MiB",
+  "events": [
+    "container.status",
+    "container.stats",
+    "container.removed",
+    "step.added",
+    "steps.rewound",
+    "preview.created",
+    "preview.decided",
+    "screen.frame",
+    "screen.state",
+    "browser.tabs",
+    "shell.data",
+    "shell.exit",
+    "proc.output",
+    "proc.exit",
+    "net.request"
+  ],
+  "methods": [
+    {
+      "name": "system.hello",
+      "group": "system",
+      "scope": "agent",
+      "step": false,
+      "summary": "First message on every connection. Authenticates the key.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Access key"
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Client name"
+              },
+              "version": {
+                "type": "string",
+                "description": "Client version"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "protocol": {
+            "type": "integer",
+            "description": "Protocol version, 1"
+          }
+        },
+        "required": [
+          "key",
+          "protocol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "system.ping",
+      "group": "system",
+      "scope": "agent",
+      "step": false,
+      "summary": "Health check.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "system.info",
+      "group": "system",
+      "scope": "agent",
+      "step": false,
+      "summary": "Engine version, host RAM/CPU, VM state and limits.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "events.subscribe",
+      "group": "system",
+      "scope": "agent",
+      "step": false,
+      "summary": "Receive event notifications. Without types: all types.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Event type"
+            },
+            "description": "Event types, e.g. container.status, screen.frame"
+          },
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "events.unsubscribe",
+      "group": "system",
+      "scope": "agent",
+      "step": false,
+      "summary": "Stop events.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Event type"
+            }
+          },
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.new",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "new",
+      "cli": [
+        "name"
+      ],
+      "summary": "Create and start a container: own files, terminal and browser.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name. Default: generated"
+          },
+          "ram_gb": {
+            "type": "integer",
+            "description": "RAM limit in GB",
+            "enum": [
+              3,
+              5
+            ],
+            "default": 3
+          },
+          "cpus": {
+            "type": "number",
+            "description": "CPU limit",
+            "default": 2
+          },
+          "disk_gb": {
+            "type": "integer",
+            "description": "Disk limit in GB",
+            "default": 10
+          },
+          "image": {
+            "type": "string",
+            "description": "Image from sbx.toml / mini.toml",
+            "default": "default"
+          },
+          "browser": {
+            "type": "boolean",
+            "description": "Start Chromium",
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.ls",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "ls",
+      "summary": "List containers with status and usage.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.info",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "info",
+      "cli": [
+        "container"
+      ],
+      "summary": "One container's details.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.start",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "start",
+      "cli": [
+        "container"
+      ],
+      "summary": "Start a stopped container.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.stop",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "stop",
+      "cli": [
+        "container"
+      ],
+      "summary": "Stop a container, keeping its files.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Kill instead of graceful stop"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.restart",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "restart",
+      "cli": [
+        "container"
+      ],
+      "summary": "Restart a container.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.rm",
+      "group": "container",
+      "scope": "admin",
+      "step": false,
+      "alias": "rm",
+      "cli": [
+        "container"
+      ],
+      "summary": "Delete a container and its files.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Delete even if running"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.rename",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "name"
+      ],
+      "summary": "Rename.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "name": {
+            "type": "string",
+            "description": "New name"
+          }
+        },
+        "required": [
+          "container",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.set_limits",
+      "group": "container",
+      "scope": "admin",
+      "step": false,
+      "alias": "limits",
+      "cli": [
+        "container"
+      ],
+      "summary": "Change RAM/CPU/disk limits live.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "ram_gb": {
+            "type": "integer",
+            "description": "RAM limit in GB",
+            "enum": [
+              3,
+              5
+            ]
+          },
+          "cpus": {
+            "type": "number",
+            "description": "CPU limit"
+          },
+          "disk_gb": {
+            "type": "integer",
+            "description": "Disk GB"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.reset",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "reset",
+      "cli": [
+        "container"
+      ],
+      "summary": "Back to a clean image. Browser profile is kept unless wipe_profile.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "wipe_profile": {
+            "type": "boolean",
+            "description": "Also wipe the browser profile (sign-ins)"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.clone",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "clone",
+      "cli": [
+        "container",
+        "name"
+      ],
+      "summary": "Copy a container (copy-on-write).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the copy"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.stats",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "stats",
+      "cli": [
+        "container"
+      ],
+      "summary": "RAM, CPU, disk, network usage now.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "container.logs",
+      "group": "container",
+      "scope": "agent",
+      "step": false,
+      "alias": "logs",
+      "cli": [
+        "container"
+      ],
+      "summary": "Container system log lines.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tail": {
+            "type": "integer",
+            "description": "Last N lines",
+            "default": 200
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshot.create",
+      "group": "snapshot",
+      "scope": "agent",
+      "step": false,
+      "alias": "snap",
+      "cli": [
+        "container",
+        "label"
+      ],
+      "summary": "Save a named snapshot.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "label": {
+            "type": "string",
+            "description": "Label"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshot.ls",
+      "group": "snapshot",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "List snapshots.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshot.restore",
+      "group": "snapshot",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "snapshot"
+      ],
+      "summary": "Restore a snapshot.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "snapshot": {
+            "type": "string",
+            "description": "Snapshot id"
+          }
+        },
+        "required": [
+          "container",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshot.rm",
+      "group": "snapshot",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "snapshot"
+      ],
+      "summary": "Delete a snapshot.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "snapshot": {
+            "type": "string",
+            "description": "Snapshot id"
+          }
+        },
+        "required": [
+          "container",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "steps.ls",
+      "group": "steps",
+      "scope": "agent",
+      "step": false,
+      "alias": "steps",
+      "cli": [
+        "container"
+      ],
+      "summary": "Agent step history with snapshot per step.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Last N",
+            "default": 100
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "steps.rewind",
+      "group": "steps",
+      "scope": "agent",
+      "step": false,
+      "alias": "rewind",
+      "cli": [
+        "container",
+        "step"
+      ],
+      "summary": "Roll back to the state right after step N (0 = before the first step). Default: undo the last step.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "step": {
+            "type": "integer",
+            "description": "Step number"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "steps.note",
+      "group": "steps",
+      "scope": "agent",
+      "step": true,
+      "alias": "note",
+      "cli": [
+        "container",
+        "text"
+      ],
+      "summary": "Agent writes a human-readable note into its step panel.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "text": {
+            "type": "string",
+            "description": "Note"
+          }
+        },
+        "required": [
+          "container",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "preview.start",
+      "group": "preview",
+      "scope": "agent",
+      "step": false,
+      "alias": "preview",
+      "cli": [
+        "container",
+        "reason"
+      ],
+      "summary": "Fork a copy to try a risky action. The user sees it and approves.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What you are about to do and why"
+          }
+        },
+        "required": [
+          "container",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "preview.status",
+      "group": "preview",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "preview"
+      ],
+      "summary": "pending | approved | rejected.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "preview": {
+            "type": "string",
+            "description": "Preview id"
+          }
+        },
+        "required": [
+          "preview"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "preview.decide",
+      "group": "preview",
+      "scope": "admin",
+      "step": false,
+      "cli": [
+        "preview",
+        "decision"
+      ],
+      "summary": "User approves (apply copy to the original) or rejects (drop copy).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "preview": {
+            "type": "string",
+            "description": "Preview id"
+          },
+          "decision": {
+            "type": "string",
+            "description": "approve | reject",
+            "enum": [
+              "approve",
+              "reject"
+            ]
+          }
+        },
+        "required": [
+          "preview",
+          "decision"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "exec.run",
+      "group": "exec",
+      "scope": "agent",
+      "step": true,
+      "alias": "run",
+      "cli": [
+        "container",
+        "cmd"
+      ],
+      "summary": "Run a shell command, wait, return stdout/stderr/exit code.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "cmd": {
+            "type": "string",
+            "description": "Shell command (bash -lc)"
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Working dir",
+            "default": "/home/agent"
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "description": "value"
+            },
+            "description": "Extra env"
+          },
+          "timeout_s": {
+            "type": "integer",
+            "description": "Timeout seconds",
+            "default": 120
+          },
+          "stdin": {
+            "type": "string",
+            "description": "Input"
+          }
+        },
+        "required": [
+          "container",
+          "cmd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "exec.spawn",
+      "group": "exec",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "cmd"
+      ],
+      "summary": "Start a background process. Output via proc.output events or exec.output.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "cmd": {
+            "type": "string",
+            "description": "Shell command"
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Working dir"
+          }
+        },
+        "required": [
+          "container",
+          "cmd"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "exec.output",
+      "group": "exec",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "pid"
+      ],
+      "summary": "Read buffered output of a background process.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "pid": {
+            "type": "integer",
+            "description": "Process id"
+          }
+        },
+        "required": [
+          "container",
+          "pid"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "exec.kill",
+      "group": "exec",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "pid"
+      ],
+      "summary": "Kill a process.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "pid": {
+            "type": "integer",
+            "description": "Process id"
+          },
+          "signal": {
+            "type": "string",
+            "description": "Signal",
+            "default": "TERM"
+          }
+        },
+        "required": [
+          "container",
+          "pid"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "exec.ps",
+      "group": "exec",
+      "scope": "agent",
+      "step": false,
+      "alias": "ps",
+      "cli": [
+        "container"
+      ],
+      "summary": "List processes.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shell.open",
+      "group": "shell",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Open an interactive PTY. Data via shell.data events.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "cols": {
+            "type": "integer",
+            "description": "Columns",
+            "default": 120
+          },
+          "rows": {
+            "type": "integer",
+            "description": "Rows",
+            "default": 32
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shell.write",
+      "group": "shell",
+      "scope": "agent",
+      "step": false,
+      "summary": "Send keystrokes to a PTY.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "shell": {
+            "type": "string",
+            "description": "Shell id"
+          },
+          "data": {
+            "type": "string",
+            "description": "UTF-8 input"
+          }
+        },
+        "required": [
+          "shell",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shell.resize",
+      "group": "shell",
+      "scope": "agent",
+      "step": false,
+      "summary": "Resize a PTY.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "shell": {
+            "type": "string",
+            "description": "Shell id"
+          },
+          "cols": {
+            "type": "integer",
+            "description": "Columns"
+          },
+          "rows": {
+            "type": "integer",
+            "description": "Rows"
+          }
+        },
+        "required": [
+          "shell",
+          "cols",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shell.close",
+      "group": "shell",
+      "scope": "agent",
+      "step": false,
+      "summary": "Close a PTY.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "shell": {
+            "type": "string",
+            "description": "Shell id"
+          }
+        },
+        "required": [
+          "shell"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.ls",
+      "group": "fs",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "List a directory.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path",
+            "default": "/home/agent"
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "Recurse"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.read",
+      "group": "fs",
+      "scope": "agent",
+      "step": false,
+      "alias": "cat",
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "Read a text file (or a line range).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          },
+          "from_line": {
+            "type": "integer",
+            "description": "First line, 1-based"
+          },
+          "to_line": {
+            "type": "integer",
+            "description": "Last line"
+          }
+        },
+        "required": [
+          "container",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.write",
+      "group": "fs",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "path",
+        "content"
+      ],
+      "summary": "Write a text file (creates dirs).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          },
+          "content": {
+            "type": "string",
+            "description": "Text"
+          },
+          "append": {
+            "type": "boolean",
+            "description": "Append"
+          }
+        },
+        "required": [
+          "container",
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.edit",
+      "group": "fs",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "path",
+        "old",
+        "new"
+      ],
+      "summary": "Replace exact text once in a file.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          },
+          "old": {
+            "type": "string",
+            "description": "Exact text to replace"
+          },
+          "new": {
+            "type": "string",
+            "description": "Replacement"
+          }
+        },
+        "required": [
+          "container",
+          "path",
+          "old",
+          "new"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.stat",
+      "group": "fs",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "Size, type, mtime.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          }
+        },
+        "required": [
+          "container",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.mkdir",
+      "group": "fs",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "Make a directory (-p).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          }
+        },
+        "required": [
+          "container",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.rm",
+      "group": "fs",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "Delete a file or directory.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "Recurse"
+          }
+        },
+        "required": [
+          "container",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.move",
+      "group": "fs",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "from",
+        "to"
+      ],
+      "summary": "Move or rename.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "from": {
+            "type": "string",
+            "description": "From"
+          },
+          "to": {
+            "type": "string",
+            "description": "To"
+          }
+        },
+        "required": [
+          "container",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.find",
+      "group": "fs",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "pattern"
+      ],
+      "summary": "Find files by glob or grep text.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Glob, e.g. **/*.py"
+          },
+          "text": {
+            "type": "string",
+            "description": "Only files containing this text"
+          },
+          "path": {
+            "type": "string",
+            "description": "Root"
+          }
+        },
+        "required": [
+          "container",
+          "pattern"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.upload",
+      "group": "fs",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "Write binary data (base64). Chunked: send offset; last chunk sets done.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Destination"
+          },
+          "data_b64": {
+            "type": "string",
+            "description": "Base64 chunk, at most 8 MiB"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Byte offset",
+            "default": 0
+          },
+          "done": {
+            "type": "boolean",
+            "description": "Last chunk",
+            "default": true
+          }
+        },
+        "required": [
+          "container",
+          "path",
+          "data_b64"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs.download",
+      "group": "fs",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "path"
+      ],
+      "summary": "Read binary data (base64), chunked by offset/length.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Byte offset",
+            "default": 0
+          },
+          "length": {
+            "type": "integer",
+            "description": "Max bytes",
+            "default": 8388608
+          }
+        },
+        "required": [
+          "container",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.open",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "alias": "open",
+      "cli": [
+        "container",
+        "url"
+      ],
+      "summary": "Open a URL in the active tab (or a new tab).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "new_tab": {
+            "type": "boolean",
+            "description": "Open in a new tab"
+          },
+          "wait": {
+            "type": "string",
+            "description": "load | domcontentloaded | networkidle",
+            "default": "load"
+          }
+        },
+        "required": [
+          "container",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.search",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "alias": "search",
+      "cli": [
+        "container",
+        "query"
+      ],
+      "summary": "Web search in the browser; returns result titles, links and snippets.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "query": {
+            "type": "string",
+            "description": "Query"
+          },
+          "engine": {
+            "type": "string",
+            "description": "google | bing | duckduckgo",
+            "default": "google"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max results",
+            "default": 10
+          }
+        },
+        "required": [
+          "container",
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.read",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "alias": "read",
+      "cli": [
+        "container"
+      ],
+      "summary": "Page as clean text/markdown with numbered refs for links, buttons and fields.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "format": {
+            "type": "string",
+            "description": "markdown | text | a11y",
+            "default": "markdown"
+          },
+          "max_chars": {
+            "type": "integer",
+            "description": "Max characters",
+            "default": 40000
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.dom",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Raw HTML of the page or one element.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.find",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "text"
+      ],
+      "summary": "Find elements by visible text or role; returns refs.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role, e.g. button"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.click",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "alias": "click",
+      "cli": [
+        "container",
+        "selector"
+      ],
+      "summary": "Click an element (or x,y).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          },
+          "x": {
+            "type": "number",
+            "description": "X in page px"
+          },
+          "y": {
+            "type": "number",
+            "description": "Y"
+          },
+          "button": {
+            "type": "string",
+            "description": "left | right | middle",
+            "default": "left"
+          },
+          "double": {
+            "type": "boolean",
+            "description": "Double click"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.hover",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "selector"
+      ],
+      "summary": "Hover an element.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          }
+        },
+        "required": [
+          "container",
+          "selector"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.type",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "alias": "type",
+      "cli": [
+        "container",
+        "selector",
+        "text"
+      ],
+      "summary": "Type text into a field (clears it first unless append).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text"
+          },
+          "append": {
+            "type": "boolean",
+            "description": "Keep existing text"
+          },
+          "submit": {
+            "type": "boolean",
+            "description": "Press Enter after"
+          }
+        },
+        "required": [
+          "container",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.press",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "key"
+      ],
+      "summary": "Press a key or chord, e.g. Enter, Control+L.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "key": {
+            "type": "string",
+            "description": "Key"
+          }
+        },
+        "required": [
+          "container",
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.select",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "selector",
+        "value"
+      ],
+      "summary": "Choose a dropdown option.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          },
+          "value": {
+            "type": "string",
+            "description": "Option value or text"
+          }
+        },
+        "required": [
+          "container",
+          "selector",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.scroll",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "alias": "scroll",
+      "cli": [
+        "container",
+        "direction"
+      ],
+      "summary": "Scroll the page or an element.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "direction": {
+            "type": "string",
+            "description": "up | down | left | right | top | bottom",
+            "default": "down"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Pixels",
+            "default": 800
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.wait",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Wait for a selector, text, URL or idle.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text to appear"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL substring"
+          },
+          "timeout_s": {
+            "type": "integer",
+            "description": "Timeout",
+            "default": 30
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.screenshot",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "alias": "shot",
+      "cli": [
+        "container"
+      ],
+      "summary": "PNG/JPEG of the page (base64).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "full_page": {
+            "type": "boolean",
+            "description": "Whole page"
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, or text:<visible text>, or ref:<id> from browser.read"
+          },
+          "format": {
+            "type": "string",
+            "description": "png | jpeg",
+            "default": "png"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.eval",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "js"
+      ],
+      "summary": "Run JavaScript in the page and return the JSON result.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          },
+          "js": {
+            "type": "string",
+            "description": "Expression or function body"
+          }
+        },
+        "required": [
+          "container",
+          "js"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.back",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "alias": "back",
+      "cli": [
+        "container"
+      ],
+      "summary": "History back.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.forward",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container"
+      ],
+      "summary": "History forward.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.reload",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container"
+      ],
+      "summary": "Reload.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id. Default: active tab"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.tabs",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "alias": "tabs",
+      "cli": [
+        "container"
+      ],
+      "summary": "List tabs.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.tab_new",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "url"
+      ],
+      "summary": "Open a new tab.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL",
+            "default": "about:blank"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.tab_switch",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container",
+        "tab"
+      ],
+      "summary": "Make a tab active.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id"
+          }
+        },
+        "required": [
+          "container",
+          "tab"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.tab_close",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "tab"
+      ],
+      "summary": "Close a tab.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab id"
+          }
+        },
+        "required": [
+          "container",
+          "tab"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.download",
+      "group": "browser",
+      "scope": "agent",
+      "step": true,
+      "cli": [
+        "container",
+        "url"
+      ],
+      "summary": "Download a URL into the container's ~/Downloads.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "path": {
+            "type": "string",
+            "description": "Destination path"
+          }
+        },
+        "required": [
+          "container",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.cookies",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Which sites the profile is signed in to (domains only, never cookie values).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browser.signin",
+      "group": "browser",
+      "scope": "agent",
+      "step": false,
+      "alias": "signin",
+      "cli": [
+        "container",
+        "site"
+      ],
+      "summary": "Ask the user to sign in (e.g. Google). Opens the sign-in page and requests takeover; the user types the password on the screen, the agent never sees it. The session stays in the container's profile.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "site": {
+            "type": "string",
+            "description": "google | github | microsoft | <url>"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the agent needs this account"
+          }
+        },
+        "required": [
+          "container",
+          "site"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.frame",
+      "group": "screen",
+      "scope": "screen.view",
+      "step": false,
+      "alias": "screen",
+      "cli": [
+        "container"
+      ],
+      "summary": "One current frame of the screen (image base64 with mime) and its size.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "quality": {
+            "type": "integer",
+            "description": "JPEG quality",
+            "default": 80
+          },
+          "max_width": {
+            "type": "integer",
+            "description": "Scale down to width",
+            "default": 1280
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.subscribe",
+      "group": "screen",
+      "scope": "screen.view",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Live frames as screen.frame events (image base64 with mime).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "fps": {
+            "type": "integer",
+            "description": "Max fps",
+            "default": 10
+          },
+          "quality": {
+            "type": "integer",
+            "description": "JPEG quality",
+            "default": 70
+          },
+          "max_width": {
+            "type": "integer",
+            "description": "Scale down to width",
+            "default": 1280
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.unsubscribe",
+      "group": "screen",
+      "scope": "screen.view",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Stop frames.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.request_takeover",
+      "group": "screen",
+      "scope": "agent",
+      "step": false,
+      "alias": "ask",
+      "cli": [
+        "container",
+        "reason"
+      ],
+      "summary": "Agent asks the user to take control (captcha, sign-in, payment).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the user should do"
+          }
+        },
+        "required": [
+          "container",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.takeover",
+      "group": "screen",
+      "scope": "screen.control",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Take control (the app or another app). Agent browser input is blocked until release.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.release",
+      "group": "screen",
+      "scope": "screen.control",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Hand control back to the agent.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "note": {
+            "type": "string",
+            "description": "Message to the agent"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.input",
+      "group": "screen",
+      "scope": "screen.control",
+      "step": false,
+      "alias": "input",
+      "cli": [
+        "container",
+        "kind"
+      ],
+      "summary": "Mouse/keyboard input in frame pixels. Needs control (screen.takeover) unless no one holds it and the caller is an agent key.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "kind": {
+            "type": "string",
+            "description": "mouse | wheel | key | text",
+            "enum": [
+              "mouse",
+              "wheel",
+              "key",
+              "text"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "description": "down | up | move | press"
+          },
+          "x": {
+            "type": "number",
+            "description": "X in frame px"
+          },
+          "y": {
+            "type": "number",
+            "description": "Y"
+          },
+          "button": {
+            "type": "string",
+            "description": "left | right"
+          },
+          "dx": {
+            "type": "number",
+            "description": "Wheel dx"
+          },
+          "dy": {
+            "type": "number",
+            "description": "Wheel dy"
+          },
+          "key": {
+            "type": "string",
+            "description": "Key"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text"
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Alt|Control|Meta|Shift"
+            }
+          }
+        },
+        "required": [
+          "container",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.size",
+      "group": "screen",
+      "scope": "screen.view",
+      "step": false,
+      "cli": [
+        "container",
+        "width",
+        "height"
+      ],
+      "summary": "Get or set the virtual screen size.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Width px"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Height px"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen.state",
+      "group": "screen",
+      "scope": "screen.view",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "none | requested | user — who controls the screen.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "net.rules",
+      "group": "net",
+      "scope": "agent",
+      "step": false,
+      "alias": "rules",
+      "cli": [
+        "container"
+      ],
+      "summary": "Current site rules.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "net.set_rules",
+      "group": "net",
+      "scope": "admin",
+      "step": false,
+      "cli": [
+        "container"
+      ],
+      "summary": "Replace site rules. First match wins; default action at the end.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "default": {
+            "type": "string",
+            "description": "allow | block",
+            "default": "allow"
+          },
+          "rules": {
+            "type": "array",
+            "description": "Rules",
+            "items": {
+              "type": "object",
+              "properties": {
+                "match": {
+                  "type": "string",
+                  "description": "Domain glob, e.g. *.bank.com"
+                },
+                "action": {
+                  "type": "string",
+                  "description": "allow | block | ask"
+                }
+              },
+              "required": [
+                "match",
+                "action"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "container",
+          "rules"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "net.log",
+      "group": "net",
+      "scope": "agent",
+      "step": false,
+      "alias": "netlog",
+      "cli": [
+        "container"
+      ],
+      "summary": "Recent requests: time, method, host, status, bytes, rule.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Container id or name"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Last N",
+            "default": 200
+          },
+          "host": {
+            "type": "string",
+            "description": "Filter by host substring"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keys.create",
+      "group": "keys",
+      "scope": "admin",
+      "step": false,
+      "cli": [
+        "name"
+      ],
+      "summary": "New agent key. Shown once.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Label, e.g. Claude Code"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "agent | screen.view | screen.control"
+            },
+            "description": "Default: agent, screen.view, screen.control"
+          },
+          "containers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Container id"
+            },
+            "description": "Limit to these containers. Empty: all"
+          },
+          "can_create": {
+            "type": "boolean",
+            "description": "May create containers",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keys.ls",
+      "group": "keys",
+      "scope": "admin",
+      "step": false,
+      "summary": "List keys (no secrets).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keys.revoke",
+      "group": "keys",
+      "scope": "admin",
+      "step": false,
+      "cli": [
+        "key"
+      ],
+      "summary": "Revoke a key.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Key id"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

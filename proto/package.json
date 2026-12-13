@@ -1,0 +1,11 @@
+{
+  "name": "@mini/proto",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "gen": "node --experimental-transform-types --no-warnings scripts/gen.ts",
+    "build": "npm run gen && esbuild src/mock/engine.ts --bundle --platform=node --format=esm --outfile=dist/mock-engine.mjs",
+    "mock": "node --experimental-transform-types --no-warnings src/mock/engine.ts"
+  }
+}
