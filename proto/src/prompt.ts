@@ -5,6 +5,8 @@ export interface ConnectBundle {
   keyName: string;
   mcpCommand: string; // path to mini-mcp, or "mini-mcp" if on PATH
   mcpArgs?: string[];
+  /** Extra env for the MCP process, e.g. ELECTRON_RUN_AS_NODE=1 when the Mini app binary runs it. */
+  mcpEnv?: Record<string, string>;
   container?: string;
 }
 
@@ -14,7 +16,7 @@ export function mcpConfig(b: ConnectBundle) {
       mini: {
         command: b.mcpCommand,
         args: b.mcpArgs ?? [],
-        env: { MINI_KEY: b.key, ...(b.container ? { MINI_CONTAINER: b.container } : {}) },
+        env: { ...(b.mcpEnv ?? {}), MINI_KEY: b.key, ...(b.container ? { MINI_CONTAINER: b.container } : {}) },
       },
     },
   };
@@ -22,7 +24,8 @@ export function mcpConfig(b: ConnectBundle) {
 
 export function claudeCodeCommand(b: ConnectBundle): string {
   const args = [b.mcpCommand, ...(b.mcpArgs ?? [])].map((a) => (/\s/.test(a) ? JSON.stringify(a) : a)).join(" ");
-  return `claude mcp add mini -e MINI_KEY=${b.key}${b.container ? ` -e MINI_CONTAINER=${b.container}` : ""} -- ${args}`;
+  const extra = Object.entries(b.mcpEnv ?? {}).map(([k, v]) => ` -e ${k}=${v}`).join("");
+  return `claude mcp add mini${extra} -e MINI_KEY=${b.key}${b.container ? ` -e MINI_CONTAINER=${b.container}` : ""} -- ${args}`;
 }
 
 export function agentPrompt(b: Pick<ConnectBundle, "container">): string {

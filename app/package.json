@@ -6,8 +6,82 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "npm run build && electron .",
-    "dev": "npm run build && electron . --mock"
+    "dev": "npm run build && electron . --mock",
+    "dist:mac": "electron-builder --mac dmg --arm64",
+    "dist:win": "electron-builder --win nsis --x64"
   },
-  "dependencies": { "@mini/proto": "0.1.0", "@xterm/xterm": "^5.5.0", "@xterm/addon-fit": "^0.10.0", "react": "^18.3.1", "react-dom": "^18.3.1" },
-  "devDependencies": { "electron": "^33.2.0", "@types/react": "^18.3.12", "@types/react-dom": "^18.3.1" }
+  "devDependencies": {
+    "@mini/proto": "0.1.0",
+    "@xterm/xterm": "^5.5.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "electron": "^33.2.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "electron-builder": "^25.1.8"
+  },
+  "description": "Mini: isolated Linux computers for AI agents",
+  "author": "orcspace",
+  "build": {
+    "appId": "com.orcspace.mini",
+    "productName": "Mini",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "package.json",
+      "!dist/**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "../mcp/dist/mini-mcp.mjs",
+        "to": "mcp/mini-mcp.mjs"
+      },
+      {
+        "from": "../cli/dist/mini.mjs",
+        "to": "cli/mini.mjs"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Mini"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh",
+      "createDesktopShortcut": true,
+      "shortcutName": "Mini"
+    }
+  }
 }

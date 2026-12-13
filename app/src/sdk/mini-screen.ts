@@ -39,7 +39,6 @@ export class MiniScreen extends HTMLElement {
     this.img.draggable = false;
     this.img.alt = "";
     root.append(style, this.img);
-    this.tabIndex = 0;
     this.img.addEventListener("mousedown", (e) => this.mouse(e, "down"));
     this.img.addEventListener("mouseup", (e) => this.mouse(e, "up"));
     this.img.addEventListener("mousemove", (e) => { const n = performance.now(); if (n - this.lastMove > 40) { this.lastMove = n; this.mouse(e, "move"); } });
@@ -80,6 +79,7 @@ export class MiniScreen extends HTMLElement {
     if (on) this.focus();
   }
 
+  connectedCallback() { if (!this.hasAttribute("tabindex")) this.tabIndex = 0; }
   disconnectedCallback() { this.detach(); }
 
   private setControlling(on: boolean) {

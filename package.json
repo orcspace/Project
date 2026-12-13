@@ -13,7 +13,10 @@
     "gen": "npm run gen -w proto",
     "mock": "npm run mock -w proto",
     "build": "npm run build -w proto && npm run build -w cli && npm run build -w mcp && npm run build -w app",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dist:mac": "npm run build && npm run dist:mac -w app",
+    "dist:win": "npm run build && npm run dist:win -w app",
+    "start": "npm run build && npm start -w app"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

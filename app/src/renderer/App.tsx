@@ -7,11 +7,12 @@ import type { Container, Step, Stats, NetEntry, Preview } from "@mini/proto/src/
 import { defineMiniScreen, type MiniScreen, type MiniTransport } from "../sdk/mini-screen";
 import { ACTIONS, DEFAULTS, PRESETS, applyTheme, comboFromEvent, merge, prettyCombo, resolvedMode, type ActionId, type Settings } from "./settings";
 
+type McpLaunch = { command: string; args: string[]; env: Record<string, string> };
 declare global {
   interface Window {
     miniHost: {
       call(method: string, params?: Record<string, unknown>): Promise<{ ok: boolean; result?: any; error?: { code: number; message: string } }>;
-      info(): Promise<{ connected: boolean; mock: boolean; socket: string; platform: string; version: string; mcpPath: string }>;
+      info(): Promise<{ connected: boolean; mock: boolean; socket: string; platform: string; version: string; mcp: McpLaunch }>;
       onEvent(fn: (e: any) => void): () => void;
       settings: { get(): Promise<Partial<Settings>>; set(s: Settings): Promise<boolean> };
       copy(text: string): Promise<void>;
@@ -71,7 +72,7 @@ function CopyBlock({ label, text, mono = true }: { label: string; text: string; 
 // ── App ─────────────────────────────────────────────────────────────────
 export function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
-  const [info, setInfo] = useState<{ mock: boolean; connected: boolean; mcpPath: string; socket: string } | null>(null);
+  const [info, setInfo] = useState<{ mock: boolean; connected: boolean; mcp: McpLaunch; socket: string } | null>(null);
   const [containers, setContainers] = useState<Container[]>([]);
   const [stats, setStats] = useState<Record<string, Stats>>({});
   const [sel, setSel] = useState<string | null>(null);
@@ -203,7 +204,7 @@ export function App() {
 
       {modal === "palette" && <Palette onClose={() => setModal(null)} run={run} settings={settings} containers={containers} onSel={setSel} current={current} say={say} />}
       {modal === "settings" && <SettingsModal settings={settings} save={save} onClose={() => setModal(null)} />}
-      {modal === "connect" && <ConnectModal onClose={() => setModal(null)} mcpPath={info?.mcpPath || "mini-mcp"} current={current} />}
+      {modal === "connect" && <ConnectModal onClose={() => setModal(null)} mcp={info?.mcp || { command: "mini-mcp", args: [], env: {} }} current={current} />}
       {modal === "new" && <NewModal onClose={() => setModal(null)} onCreated={(c) => { refresh().then(() => setSel(c.id)); say(`Контейнер «${c.name}» создан`); }} />}
       {toast && <div className="toast">{toast}</div>}
     </div>
@@ -418,7 +419,7 @@ function NewModal({ onClose, onCreated }: { onClose: () => void; onCreated: (c: 
 }
 
 // ── connect agent ───────────────────────────────────────────────────────
-function ConnectModal({ onClose, mcpPath, current }: { onClose: () => void; mcpPath: string; current: Container | null }) {
+function ConnectModal({ onClose, mcp, current }: { onClose: () => void; mcp: McpLaunch; current: Container | null }) {
   const [name, setName] = useState("Claude Code");
   const [only, setOnly] = useState(false);
   const [key, setKey] = useState<string | null>(null);
@@ -426,7 +427,7 @@ function ConnectModal({ onClose, mcpPath, current }: { onClose: () => void; mcpP
   const create = async () => {
     try { const k = await call("keys.create", { name, ...(only && current ? { containers: [current.id], can_create: false } : {}) }); setKey(k.key); } catch (e) { setErr((e as Error).message); }
   };
-  const bundle = key ? { key, keyName: name, mcpCommand: "node", mcpArgs: [mcpPath], container: only ? current?.name : undefined } : null;
+  const bundle = key ? { key, keyName: name, mcpCommand: mcp.command, mcpArgs: mcp.args, mcpEnv: mcp.env, container: only ? current?.name : undefined } : null;
   return (
     <Modal title="Подключить агента" onClose={onClose} wide>
       {!key ? (
