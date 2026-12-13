@@ -1,0 +1,48 @@
+#!/bin/busybox sh
+# Mini guest init (pid 1). Brings the mini Linux up and starts minid.
+# Symlinks of container images are recreated here, inside the VM, on first boot.
+B=/bin/busybox
+fixlinks() { # fixlinks <root> <list>
+  while IFS="$(printf '\t')" read -r p t; do
+    $B rm -f "$1/$p"; $B ln -s "$t" "$1/$p"
+  done < "$2"
+}
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm /run /tmp /var/lib/mini
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+mount -t cgroup2 cgroup2 /sys/fs/cgroup -o nsdelegate
+hostname mini
+# Data disk (containers, images, snapshots). Falls back to RAM if absent.
+if [ -b /dev/vda ]; then
+  mount -t ext4 -o noatime /dev/vda /var/lib/mini || echo "mini: data disk mount failed"
+else
+  mount -t tmpfs tmpfs /var/lib/mini
+fi
+for img in /var/lib/mini/images/*; do
+  [ -f "$img/links.txt" ] && fixlinks "$img/rootfs" "$img/links.txt" && mv "$img/links.txt" "$img/links.done"
+done
+# Network: containers share this VM's uplink, which goes out with the host's IP.
+ip link set lo up
+if ip link show eth0 >/dev/null 2>&1; then
+  ip link set eth0 up
+  udhcpc -q -n -i eth0 -s /usr/share/udhcpc/default.script >/dev/null 2>&1 || echo "mini: no dhcp"
+fi
+[ -s /etc/resolv.conf ] || echo "nameserver 10.0.2.3" > /etc/resolv.conf
+echo "MINI_BOOTED uptime=$(cut -d' ' -f1 /proc/uptime)" > /dev/console
+LISTEN="--listen vsock:7070 --listen unix:/run/mini/mini.sock"
+for p in /dev/vport*p1; do [ -c "$p" ] && LISTEN="$LISTEN --listen serial:$p"; done
+if [ -x /usr/bin/minid ]; then
+  /usr/bin/minid serve --root /var/lib/mini $LISTEN >/dev/console 2>&1 &
+fi
+# Optional test hook from the kernel command line: mini.test=1 runs /etc/mini/selftest.sh
+if grep -q "mini.test=1" /proc/cmdline && [ -x /etc/mini/selftest.sh ]; then
+  /etc/mini/selftest.sh > /dev/console 2>&1
+  echo "MINI_SELFTEST_DONE" > /dev/console
+  poweroff -f
+fi
+while true; do wait; sleep 3600; done
