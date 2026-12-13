@@ -12,7 +12,7 @@ export function encodeFrame(msg: unknown): Buffer {
 }
 
 export class FrameDecoder {
-  private buf = Buffer.alloc(0);
+  private buf: Buffer = Buffer.alloc(0);
   constructor(private onMessage: (msg: any) => void, private onError: (e: Error) => void = () => {}) {}
 
   push(chunk: Buffer) {
