@@ -3,11 +3,21 @@
   "private": true,
   "version": "0.1.0",
   "description": "Mini: isolated Linux computers for AI agents",
-  "workspaces": ["proto", "cli", "mcp", "app"],
+  "workspaces": [
+    "proto",
+    "cli",
+    "mcp",
+    "app"
+  ],
   "scripts": {
     "gen": "npm run gen -w proto",
     "mock": "npm run mock -w proto",
     "build": "npm run build -w proto && npm run build -w cli && npm run build -w mcp && npm run build -w app",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "@mini/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "mini": "dist/mini.mjs" },
+  "scripts": { "build": "esbuild src/main.ts --bundle --platform=node --format=esm --outfile=dist/mini.mjs --banner:js='#!/usr/bin/env node'" },
+  "dependencies": { "@mini/proto": "0.1.0" }
+}
