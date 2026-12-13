@@ -82,6 +82,7 @@
       "include": "build/installer.nsh",
       "createDesktopShortcut": true,
       "shortcutName": "Mini"
-    }
+    },
+    "electronVersion": "33.4.11"
   }
 }
